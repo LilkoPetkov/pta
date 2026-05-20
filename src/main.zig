@@ -24,9 +24,15 @@ pub fn main() !void {
     defer arr.deinit(allocator);
 
     var args = std.process.args();
+    defer args.deinit();
+
+    if (args.inner.count == 1) {
+        return error.MissingArgument;
+    }
+
     _ = args.inner.skip();
 
-    var match: ?mvzr.Match = undefined;
+    var match: ?mvzr.Match = null;
 
     while (args.inner.next()) |arg| {
         match = mvzr.Regex.match(&file_pattern.?, arg);
@@ -45,7 +51,12 @@ pub fn main() !void {
 }
 
 fn runBat(allocator: Allocator, file_name: []const u8) !void {
-    var bat: std.process.Child = .init(&.{ "bat", file_name }, allocator);
+    var bat: std.process.Child = .init(&.{
+        "bat",
+        file_name,
+        "--paging",
+        "always",
+    }, allocator);
 
     bat.stdout_behavior = .Inherit;
     bat.stderr_behavior = .Inherit;
@@ -60,7 +71,13 @@ fn runBatWithPipe(allocator: Allocator, arr: *std.ArrayList([]const u8)) !void {
     main_cmd.stdout_behavior = .Pipe;
     try main_cmd.spawn();
 
-    var bat_process: std.process.Child = .init(&.{ "bat", "-l", "man" }, allocator);
+    var bat_process: std.process.Child = .init(&.{
+        "bat",
+        "-l",
+        "man",
+        "--paging",
+        "always",
+    }, allocator);
     bat_process.stdin_behavior = .Pipe;
     try bat_process.spawn();
 
