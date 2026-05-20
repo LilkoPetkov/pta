@@ -4,7 +4,7 @@ const mvzr = @import("mvzr");
 const Allocator = std.mem.Allocator;
 
 pub fn main() !void {
-    const pattern: []const u8 = ".*\\.?(\\w+)";
+    const pattern: []const u8 = ".*\\.(\\w+)";
     var file_pattern = mvzr.compile(pattern);
     if (file_pattern == null) {
         std.debug.print("could not compile pattern: {s}", .{pattern});
